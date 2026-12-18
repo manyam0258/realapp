@@ -251,6 +251,15 @@ fixtures = [
 
 doc_events = {
     "Purchase Order": {
-        "validate": "realapp.overrides.purchase_order.validate_items"
-    }
+        "validate": [
+            "realapp.overrides.purchase_order.validate_items",
+            "realapp.realapp.doctype.procurement_contract.procurement_contract.validate_procurement_contract_limit",
+        ]
+    },
+    "Purchase Receipt": {
+        "validate": "realapp.realapp.doctype.procurement_contract.procurement_contract.validate_procurement_contract_limit"
+    },
+    "Material Request": {
+        "validate": "realapp.realapp.doctype.procurement_contract.procurement_contract.validate_procurement_contract_limit"
+    },
 }

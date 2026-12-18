@@ -8,13 +8,16 @@
  "field_order": [
   "section_break_tzqt",
   "period_label",
+  "supplier",
   "from_date",
   "to_date",
   "item_code",
   "item_name",
   "column_break_euhi",
   "qty",
+  "uom",
   "rate",
+  "percentage",
   "amount",
   "status",
   "purchase_order",
@@ -22,24 +25,35 @@
  ],
  "fields": [
   {
+   "columns": 1,
    "fieldname": "period_label",
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Period / Milestone"
   },
   {
+   "allow_on_submit": 1,
+   "columns": 2,
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Supplier",
+   "options": "Supplier"
+  },
+  {
    "fieldname": "from_date",
    "fieldtype": "Date",
-   "in_list_view": 1,
+   "in_list_view": 0,
    "label": "Start Date"
   },
   {
    "fieldname": "to_date",
    "fieldtype": "Date",
-   "in_list_view": 1,
+   "in_list_view": 0,
    "label": "End Date"
   },
   {
+   "columns": 2,
    "fieldname": "item_code",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -50,7 +64,7 @@
    "fetch_from": "item_code.item_name",
    "fieldname": "item_name",
    "fieldtype": "Read Only",
-   "in_list_view": 1,
+   "in_list_view": 0,
    "label": "Item Name"
   },
   {
@@ -58,6 +72,8 @@
    "fieldtype": "Column Break"
   },
   {
+   "allow_on_submit": 1,
+   "columns": 1,
    "fieldname": "qty",
    "fieldtype": "Float",
    "in_list_view": 1,
@@ -65,6 +81,17 @@
   },
   {
    "allow_on_submit": 1,
+   "columns": 1,
+   "fetch_from": "item_code.stock_uom",
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "UOM",
+   "options": "UOM"
+  },
+  {
+   "allow_on_submit": 1,
+   "columns": 1,
    "fieldname": "rate",
    "fieldtype": "Currency",
    "in_list_view": 1,
@@ -72,6 +99,15 @@
   },
   {
    "allow_on_submit": 1,
+   "columns": 1,
+   "fieldname": "percentage",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "Percentage"
+  },
+  {
+   "allow_on_submit": 1,
+   "columns": 1,
    "fieldname": "amount",
    "fieldtype": "Currency",
    "in_list_view": 1,
@@ -80,23 +116,23 @@
   {
    "fieldname": "status",
    "fieldtype": "Select",
-   "in_list_view": 1,
+   "in_list_view": 0,
    "label": "Status",
    "options": "\nPending\nFulfilled\nInvoiced\nCancelled"
   },
   {
    "fieldname": "purchase_order",
    "fieldtype": "Link",
-   "in_list_view": 1,
+   "in_list_view": 0,
    "label": "Purchase Order",
    "options": "Purchase Order"
   },
   {
    "fieldname": "purchase_receipt",
    "fieldtype": "Link",
-   "in_list_view": 1,
+   "in_list_view": 0,
    "label": "Purchase Receipt",
-   "options": "Purchase Invoice"
+   "options": "Purchase Receipt"
   },
   {
    "allow_on_submit": 1,
