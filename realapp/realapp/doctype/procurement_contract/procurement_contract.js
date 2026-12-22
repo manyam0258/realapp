@@ -74,7 +74,8 @@ frappe.ui.form.on("Procurement Contract", {
 
         // If every existing row had the same supplier, carry it over to the rebuilt rows
         const previous_suppliers = get_contract_suppliers(frm);
-        const carry_supplier = previous_suppliers.length === 1 ? previous_suppliers[0] : null;
+        const carry_supplier = get_single_supplier(frm)
+            || (previous_suppliers.length === 1 ? previous_suppliers[0] : null);
 
         // Clear existing rows to rebuild fresh milestone periods
         frm.clear_table("schedules");
@@ -162,6 +163,19 @@ frappe.ui.form.on("Procurement Contract", {
         distribute_contract_value(frm);
     },
 
+    vendor_allocation(frm) {
+        if (frm.doc.vendor_allocation === "Single") {
+            apply_single_supplier(frm);
+        } else if (frm.doc.vendor_allocation === "Multiple") {
+            // Suppliers are entered per schedule row
+            frm.set_value("supplier", "");
+        }
+    },
+
+    supplier(frm) {
+        apply_single_supplier(frm);
+    },
+
     distribution_method(frm) {
         distribute_contract_value(frm);
     },
@@ -235,6 +249,13 @@ frappe.ui.form.on("Procurement Contract Schedule Item", {
         recalculate_child_row(frm, cdt, cdn);
     },
 
+    schedules_add(frm, cdt, cdn) {
+        const supplier = get_single_supplier(frm);
+        if (supplier) {
+            frappe.model.set_value(cdt, cdn, "supplier", supplier);
+        }
+    },
+
     schedules_remove(frm) {
         // In Equal mode, re-spread the value over the remaining rows.
         // In Percentage / Fixed Amount mode, leave rows as-is; server validation enforces the totals.
@@ -278,6 +299,21 @@ function recalculate_extensions(frm) {
 }
 
 // Distinct non-empty suppliers across schedule rows, in row order
+// Header supplier when Vendor Allocation is Single, else null
+function get_single_supplier(frm) {
+    return frm.doc.vendor_allocation === "Single" && frm.doc.supplier ? frm.doc.supplier : null;
+}
+
+// Single vendor: copy the header supplier onto every schedule row
+function apply_single_supplier(frm) {
+    const supplier = get_single_supplier(frm);
+    if (!supplier) return;
+    (frm.doc.schedules || []).forEach((row) => {
+        row.supplier = supplier;
+    });
+    frm.refresh_field("schedules");
+}
+
 function get_contract_suppliers(frm) {
     const suppliers = new Set();
     (frm.doc.schedules || []).forEach((row) => {
@@ -288,6 +324,14 @@ function get_contract_suppliers(frm) {
 
 // Always ask which supplier the PO / PR is for
 function open_mapped_doc_for_supplier(frm, method) {
+    // Single vendor: no picker needed
+    const single = get_single_supplier(frm);
+    if (single) {
+        frappe.model.open_mapped_doc({ method, frm, args: { supplier: single } });
+        return;
+    }
+
+    // Multiple (or legacy blank): pick one of the suppliers on the schedule rows
     const suppliers = get_contract_suppliers(frm);
     if (!suppliers.length) {
         frappe.msgprint({

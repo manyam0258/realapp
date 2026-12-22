@@ -11,6 +11,8 @@
   "contract_type",
   "contract_nature",
   "fulfillment_type",
+  "vendor_allocation",
+  "supplier",
   "column_break_uumb",
   "start_date",
   "end_date",
@@ -24,16 +26,16 @@
   "revised_contract_value",
   "section_break_wtys",
   "schedules",
+  "budget_tab",
+  "budget",
+  "terms_tab",
+  "terms_and_conditions",
   "extensions_tab",
   "section_break_extensions",
   "extensions",
   "total_extension_value",
   "column_break_extensions",
   "extended_end_date",
-  "budget_tab",
-  "budget",
-  "terms_tab",
-  "terms_and_conditions",
   "more_info_tab",
   "status",
   "amended_from"
@@ -61,13 +63,28 @@
    "options": "\nRental\nMarketing\nIT Assets\nLicense\nNetwork\nOther"
   },
   {
-   "default": "All",
    "fieldname": "fulfillment_type",
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Fulfillment Type",
-   "options": "Purchase Order\nPurchase Receipt\nMaterial Request\nBoth\nAll",
+   "options": "\nPurchase Order\nPurchase Receipt\nMaterial Request\nBoth\nAll",
    "reqd": 1
+  },
+  {
+   "fieldname": "vendor_allocation",
+   "fieldtype": "Select",
+   "label": "Vendor Allocation",
+   "options": "\nSingle\nMultiple",
+   "reqd": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.vendor_allocation == 'Single'",
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Supplier",
+   "mandatory_depends_on": "eval:doc.vendor_allocation == 'Single'",
+   "options": "Supplier"
   },
   {
    "fieldname": "column_break_uumb",
@@ -167,27 +184,6 @@
    "label": "Terms and Conditions"
   },
   {
-   "fieldname": "more_info_tab",
-   "fieldtype": "Tab Break",
-   "label": "More Info"
-  },
-  {
-   "fieldname": "status",
-   "fieldtype": "Select",
-   "label": "Status",
-   "options": "\nDraft\nActive\nExpired\nCancelled"
-  },
-  {
-   "fieldname": "amended_from",
-   "fieldtype": "Link",
-   "label": "Amended From",
-   "no_copy": 1,
-   "options": "Procurement Contract",
-   "print_hide": 1,
-   "read_only": 1,
-   "search_index": 1
-  },
-  {
    "fieldname": "extensions_tab",
    "fieldtype": "Tab Break",
    "label": "Extensions"
@@ -222,6 +218,27 @@
    "fieldtype": "Date",
    "label": "Latest Extended End Date",
    "read_only": 1
+  },
+  {
+   "fieldname": "more_info_tab",
+   "fieldtype": "Tab Break",
+   "label": "More Info"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "\nDraft\nActive\nExpired\nCancelled"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Procurement Contract",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
   }
  ],
  "grid_page_length": 50,
