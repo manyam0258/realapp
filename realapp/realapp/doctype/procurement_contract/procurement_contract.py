@@ -14,7 +14,20 @@ AMOUNT_TOLERANCE = 0.05
 class ProcurementContract(Document):
     def validate(self):
         self.validate_dates()
+        self.sync_vendor_allocation()
         self.calculate_deviation_and_schedule()
+
+    def sync_vendor_allocation(self):
+        if self.vendor_allocation == "Single":
+            if not self.supplier:
+                frappe.throw(
+                    _("Supplier is mandatory when Vendor Allocation is Single."), title=_("Supplier Required")
+                )
+            for row in self.schedules or []:
+                row.supplier = self.supplier
+        elif self.vendor_allocation == "Multiple":
+            # Suppliers live on the schedule rows
+            self.supplier = None
 
     def validate_dates(self):
         if self.start_date and self.end_date and getdate(self.end_date) < getdate(self.start_date):
@@ -23,6 +36,7 @@ class ProcurementContract(Document):
     def before_update_after_submit(self):
         # Runs before the DB write on "Update" of a submitted doc (validate is not
         # called in that flow, and on_update_after_submit runs after the write).
+        self.sync_vendor_allocation()
         self.calculate_deviation_and_schedule()
 
     def calculate_extensions(self):
@@ -191,8 +205,11 @@ def make_purchase_document(source_name, target_doctype, target_doc=None, supplie
 
     is_material_request = target_doctype == "Material Request"
 
-    # From the Create button, the chosen supplier arrives via open_mapped_doc args
+    # From the Create button, the chosen supplier arrives via open_mapped_doc args;
+    # Single-vendor contracts fall back to the header supplier
     supplier = supplier or (frappe.flags.args or {}).get("supplier")
+    if not supplier and contract.get("vendor_allocation") == "Single" and not is_material_request:
+        supplier = contract.get("supplier")
     suppliers = get_contract_suppliers(contract)
     if is_material_request:
         # MR has no supplier: blank supplier = all rows, otherwise only that supplier's rows
